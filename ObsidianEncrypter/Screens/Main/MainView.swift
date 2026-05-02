@@ -17,69 +17,104 @@ struct MainView: View {
     }
 
     var body: some View {
-        VStack(spacing: 8) {
-            VStack(alignment: .leading) {
-                Text("Git folder:")
-                HStack {
-                    TextField("Enter .git repo path", text: $state.gitRepoPath)
-                    Button("Set path") {
-                        presenter.showFolderPrompt(.git)
-                    }
-                    .alert(isPresented: .constant(state.dirError != nil), error: state.dirError) { error in
-                        Button("Ok") {
-                            presenter.invalidateError()
-                        }
-                    } message: { error in
-                        Text("Try again")
-                    }
-                }
-            }
-            VStack(alignment: .leading) {
-                Text("Obsidian folder:")
-                HStack {
-                    TextField("Enter Obisdian Vault repo path", text: $state.vaultRepoPath)
-                    Button("Set path") {
-                        presenter.showFolderPrompt(.vault)
-                    }
-                }
+        Form {
+            Section("Repositories") {
+                pathRow(
+                    label: "Git repository",
+                    path: state.gitRepoPath,
+                    systemImage: "externaldrive.badge.checkmark",
+                    folder: .git
+                )
+                pathRow(
+                    label: "Obsidian vault",
+                    path: state.vaultRepoPath,
+                    systemImage: "book.closed",
+                    folder: .vault
+                )
             }
 
-            VStack(alignment: .leading) {
-                Text(state.meta.actionPasswordTitle)
-                HStack {
-                    SecureField(state.meta.actionPlaceholder, text: $state.password).frame(maxWidth: 150)
-
-                    Button(action: {
-                        presenter.useKeychainPassowrd()
-                    }, label: {
-                        Text("Restore keychain password")
-                    })
-
-                    Spacer()
-                }
-            }
-
-            ZStack {
-                if case let .inProgress(progressMessage) = state.progressState {
+            Section("Security") {
+                LabeledContent("Password") {
                     HStack(spacing: 8) {
-                        ProgressView()
-                        Text(progressMessage)
-                        Spacer()
+                        SecureField("", text: $state.password)
+                        Button("Use Keychain") {
+                            presenter.useKeychainPassowrd()
+                        }
+                        .buttonStyle(.borderless)
+                        .foregroundStyle(Color.accentColor)
                     }
                 }
+            }
+        }
+        .formStyle(.grouped)
+        .safeAreaInset(edge: .bottom) {
+            actionBar
+        }
+        .frame(minWidth: 500, minHeight: 320)
+        .alert("Error", isPresented: errorPresented) {
+            Button("OK") { presenter.invalidateError() }
+        } message: {
+            if let error = state.dirError {
+                Text(error.localizedDescription)
+            }
+        }
+        .alert(state.meta.actionSuccessMessage, isPresented: $state.needShowSyncedAlert) {
+            Button("OK") { presenter.invalidateActionState() }
+        }
+    }
 
+    private var errorPresented: Binding<Bool> {
+        Binding(
+            get: { state.dirError != nil },
+            set: { if !$0 { presenter.invalidateError() } }
+        )
+    }
 
-                Button(state.meta.actionTitle) {
-                    Task {
-                        await presenter.doAction()
+    private var actionBar: some View {
+        HStack(spacing: 12) {
+            if case let .inProgress(message) = state.progressState {
+                ProgressView()
+                    .scaleEffect(0.75)
+                Text(message)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button(state.meta.actionTitle) {
+                Task { await presenter.doAction() }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.large)
+            .disabled(!presenter.isActionAvailable())
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
+        .background(.bar)
+    }
+
+    @ViewBuilder
+    private func pathRow(label: String, path: String, systemImage: String, folder: Folder) -> some View {
+        LabeledContent(label) {
+            HStack(spacing: 8) {
+                if path.isEmpty {
+                    Text("Not selected")
+                        .foregroundStyle(.secondary)
+                } else {
+                    Label {
+                        Text(URL(fileURLWithPath: path).lastPathComponent)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    } icon: {
+                        Image(systemName: systemImage)
+                            .foregroundStyle(Color.accentColor)
                     }
+                    .help(path)
                 }
-                .disabled(!presenter.isActionAvailable())
-                .alert(state.meta.actionSuccessMessage, isPresented: $state.needShowSyncedAlert) {
-                    Button("Ok") {
-                        presenter.invalidateActionState()
-                    }
+                Spacer()
+                Button("Choose…") {
+                    presenter.showFolderPrompt(folder)
                 }
+                .buttonStyle(.borderless)
             }
         }
     }

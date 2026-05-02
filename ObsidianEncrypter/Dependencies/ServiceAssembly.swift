@@ -14,12 +14,17 @@ final class ServiceAssembly: Assembly {
         define(.signleton, object: .make())
     }
 
+    var cryptoEngine: CryptoEngine {
+        define(.signleton, object: .make())
+    }
+
     var encryptService: EncryptService {
         define(
             .signleton,
             object: .defaultService(
                 fileManager: fileManager,
-                shellExecutor: shellExecutor
+                shellExecutor: shellExecutor,
+                cryptoEngine: cryptoEngine
             )
         )
     }
@@ -33,15 +38,9 @@ final class ServiceAssembly: Assembly {
             .signleton,
             object: .defaultService(
                 fileManager: fileManager,
-                encryptService: encryptService,
-                shellExecutor: shellExecutor,
-                fileReader: fileReader
+                cryptoEngine: cryptoEngine
             )
         )
-    }
-
-    var fileReader: FileReader {
-        define(.signleton, object: .baseReader())
     }
 
     var keychainService: KeychainPasswordService {

@@ -26,8 +26,8 @@ final class MainState: ObservableObject {
 
     enum DirError: LocalizedError {
         case noGitDir
-        case noStorageInBaseGitDir(String)
         case noObsidianDir
+        case noKeychainPassword
         case encryptError(String)
         case decryptError(String)
         case noEncryptedStore
@@ -36,8 +36,8 @@ final class MainState: ObservableObject {
             switch self {
             case .noGitDir:
                 return "Not valid git directory"
-            case let .noStorageInBaseGitDir(dirName):
-                return "Git fodler should contains \(dirName) directory"
+            case .noKeychainPassword:
+                return "No saved password in keychain. Create a passfile first."
             case .noObsidianDir:
                 return "Obsidian folder should contains \(EncryptPresenter.Constants.obsidianDir) directory"
             case let .encryptError(message):

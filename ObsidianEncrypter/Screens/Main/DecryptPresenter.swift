@@ -122,10 +122,20 @@ final class DecryptPresenter {
             await MainActor.run {
                 state.needShowSyncedAlert = true
             }
-        } catch ShellExecutor.ShError.nonZeroCode {
+        } catch CryptoEngineError.authenticationFailure {
             clean()
             await MainActor.run {
-                state.dirError = .decryptError("Password probably incorrect")
+                state.dirError = .decryptError("Backup tampered or password incorrect")
+            }
+        } catch CryptoEngineError.unknownFormat {
+            clean()
+            await MainActor.run {
+                state.dirError = .decryptError("Not a valid backup file")
+            }
+        } catch CryptoEngineError.unsupportedVersion(let v) {
+            clean()
+            await MainActor.run {
+                state.dirError = .decryptError("Unsupported backup version: \(v)")
             }
         } catch {
             clean()

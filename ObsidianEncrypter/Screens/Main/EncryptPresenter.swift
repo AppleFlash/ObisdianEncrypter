@@ -17,7 +17,6 @@ final class EncryptPresenter {
     private let state: MainState
     private let fileManager: FileManagerService
     private let appStorageService: AppStorageService
-    private let storageDir: String
     private let encryptService: EncryptService
     private let shellExecutor: ShellExecutor
     private let checkpassService: CheckpassService
@@ -31,7 +30,6 @@ final class EncryptPresenter {
 
     init(
         state: MainState,
-        storageDir: String,
         fileManager: FileManagerService,
         appStorageService: AppStorageService,
         encryptService: EncryptService,
@@ -40,7 +38,6 @@ final class EncryptPresenter {
         keychainService: KeychainPasswordService
     ) {
         self.state = state
-        self.storageDir = storageDir
         self.fileManager = fileManager
         self.appStorageService = appStorageService
         self.encryptService = encryptService
@@ -76,6 +73,7 @@ final class EncryptPresenter {
 
     func useKeychainPassowrd() {
         guard let password = keychainService.readPassword() else {
+            state.dirError = .noKeychainPassword
             return
         }
         state.password = password
@@ -102,12 +100,18 @@ final class EncryptPresenter {
             let checkpassPayload = CheckpassService.CheckpassPayload(repo: gitDir, pass: state.password)
             let checkStatus = try await checkpassService.checkPassfile(checkpassPayload)
             if checkStatus == .fileNotExist {
-                state.dirError = .encryptError("You should create passfile first")
+                await MainActor.run {
+                    state.dirError = .encryptError("You should create passfile first")
+                    state.progressState = .notActive
+                }
                 await clean()
                 return
             }
             if checkStatus == .notMatch {
-                state.dirError = .encryptError("Incorrect password. Create new file or try to remember")
+                await MainActor.run {
+                    state.dirError = .encryptError("Incorrect password. Create new file or try to remember")
+                    state.progressState = .notActive
+                }
                 await clean()
                 return
             }
@@ -119,12 +123,21 @@ final class EncryptPresenter {
                 password: state.password
             )
             try await encryptService.encryptAll(encryptAllPayload)
-            await updateProgress("Add to git...")
-            _ = try await shellExecutor.execute("git add .", gitDir)
-            await updateProgress("Creating commit...")
-            _ = try await shellExecutor.execute(#"git commit -m "Encrypt all""#, gitDir)
             await updateProgress("Pushing to git...")
-            _ = try await shellExecutor.execute("git push", gitDir)
+            let branch = try await shellExecutor.execute("git symbolic-ref --short HEAD", gitDir)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            let timestamp = ISO8601DateFormatter().string(from: Date())
+            let script = """
+            git checkout --orphan __backup_tmp && \
+            git add -A && \
+            git commit -m "snapshot \(timestamp)" && \
+            (git branch -D \(branch) 2>/dev/null || true) && \
+            git branch -m \(branch) && \
+            git push --force-with-lease origin \(branch) && \
+            git reflog expire --expire=now --all && \
+            git gc --prune=now --aggressive
+            """
+            _ = try await shellExecutor.execute(script, gitDir)
             await MainActor.run {
                 state.needShowSyncedAlert = true
                 state.progressState = .done
@@ -166,16 +179,10 @@ final class EncryptPresenter {
             state.dirError = .noGitDir
             return
         }
-        let starogeDirPath = url.appendingPathComponent(storageDir)
-        guard fileManager.fileExistsAtPath(starogeDirPath.path()) else {
-            state.dirError = .noStorageInBaseGitDir(storageDir)
-            return
-        }
 
         let path = url.path(percentEncoded: false)
         state.gitRepoPath = path
         appStorageService.saveGitRepoPath(url)
-
     }
 
     private func checkIfObsidianRepo(_ url: URL) {

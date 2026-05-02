@@ -20,9 +20,7 @@ extension CheckpassService {
     }
 
     enum Constants {
-        static let checkpassSuffix = ".pass"
-        static let checkpassContent = "checkpass file content"
-        static let encSuffix = CheckpassService.Constants.checkpassSuffix + EncryptService.Constants.encSuffix
+        static let checkpassSuffix = ".checkpass"
     }
 
     struct CheckpassPayload {
@@ -40,15 +38,11 @@ extension CheckpassService {
 extension CheckpassService {
     static func defaultService(
         fileManager: FileManagerService,
-        encryptService: EncryptService,
-        shellExecutor: ShellExecutor,
-        fileReader: FileReader
+        cryptoEngine: CryptoEngine
     ) -> CheckpassService {
         let service = CheckpassServiceImp(
             fileManager: fileManager,
-            encryptService: encryptService,
-            shellExecutor: shellExecutor,
-            fileReader: fileReader
+            cryptoEngine: cryptoEngine
         )
         return Self(
             checkPassfile: service.checkPassfile(payload:),
@@ -61,55 +55,40 @@ extension CheckpassService {
 
 private final class CheckpassServiceImp {
     private let fileManager: FileManagerService
-    private let encryptService: EncryptService
-    private let shellExecutor: ShellExecutor
-    private let fileReader: FileReader
+    private let cryptoEngine: CryptoEngine
 
-    init(
-        fileManager: FileManagerService,
-        encryptService: EncryptService,
-        shellExecutor: ShellExecutor,
-        fileReader: FileReader
-    ) {
+    init(fileManager: FileManagerService, cryptoEngine: CryptoEngine) {
         self.fileManager = fileManager
-        self.encryptService = encryptService
-        self.shellExecutor = shellExecutor
-        self.fileReader = fileReader
+        self.cryptoEngine = cryptoEngine
     }
 
     func checkPassfile(
         payload: CheckpassService.CheckpassPayload
     ) async throws -> CheckpassService.CheckStatus {
-        let task = Task.detached(priority: .userInitiated) { [weak self] in
-            guard let self else {
-                return CheckpassService.CheckStatus.notMatch
-            }
+        let fileManager = self.fileManager
+        let cryptoEngine = self.cryptoEngine
 
+        let task = Task.detached(priority: .userInitiated) { () -> CheckpassService.CheckStatus in
             let contents = try fileManager.contentsOfDirectory(payload.repo.path(percentEncoded: false))
-            let existingCheckpass = contents.first { $0.hasSuffix(CheckpassService.Constants.encSuffix) }
-            guard let existingCheckpass else {
-                return CheckpassService.CheckStatus.fileNotExist
+            let existing = contents.first { $0.hasSuffix(CheckpassService.Constants.checkpassSuffix) }
+            guard let existing else {
+                return .fileNotExist
             }
 
-            let outputFile = "checkpass.output"
-            let decryptPayload = EncryptService.DecryptPayload(
-                file: existingCheckpass,
-                output: outputFile,
-                password: payload.pass,
-                baseDir: payload.repo
-            )
-            try await encryptService.decrypt(decryptPayload)
-
-            let outputUrl = payload.repo.appendingPathComponent(outputFile)
-            defer {
-                catchError { try self.fileManager.removeItem(outputUrl) }
+            let fileURL = payload.repo.appendingPathComponent(existing)
+            let fileData: Data
+            do {
+                fileData = try Data(contentsOf: fileURL)
+            } catch {
+                throw CryptoEngineError.ioFailure
             }
 
-            guard let content = try? fileReader.readFile(outputUrl) else {
+            do {
+                let isValid = try cryptoEngine.verifyCheckpass(fileData, payload.pass)
+                return isValid ? .matched : .notMatch
+            } catch CryptoEngineError.invalidCheckpassFile {
                 return .notMatch
             }
-
-            return content == CheckpassService.Constants.checkpassContent ? .matched : .notMatch
         }
 
         return try await task.value
@@ -118,32 +97,22 @@ private final class CheckpassServiceImp {
     func createPassfile(
         payload: CheckpassService.CreatePassfilePayload
     ) async throws {
-        try deleteExistingCheckpassFile(in: payload.repo, fileManager: fileManager)
+        let fileManager = self.fileManager
+        let cryptoEngine = self.cryptoEngine
 
-        let newFileName = payload.name + CheckpassService.Constants.checkpassSuffix
-        let newFilePath = payload.repo.appendingPathComponent(newFileName)
+        let task = Task.detached(priority: .userInitiated) { () throws -> Void in
+            let contents = try fileManager.contentsOfDirectory(payload.repo.path(percentEncoded: false))
+            if let existing = contents.first(where: { $0.hasSuffix(CheckpassService.Constants.checkpassSuffix) }) {
+                let deletePath = payload.repo.appendingPathComponent(existing)
+                try fileManager.removeItem(deletePath)
+            }
 
-        fileManager.createFile(
-            newFilePath.path(percentEncoded: false),
-            CheckpassFileConstants.checkpassContent.data(using: .utf8)
-        )
-        let encryptPayload = EncryptService.EncryptPayload(
-            file: newFileName,
-            password: payload.pass,
-            baseDir: payload.repo
-        )
-        _ = try await encryptService.encrypt(encryptPayload)
-        try fileManager.removeItem(newFilePath)
-    }
-
-    private func deleteExistingCheckpassFile(in repo: URL, fileManager: FileManagerService) throws {
-        let contents = try fileManager.contentsOfDirectory(repo.path(percentEncoded: false))
-        let existingCheckpass = contents.first { $0.hasSuffix(CheckpassFileConstants.checkpassSuffix) }
-        guard let existingCheckpass else {
-            return
+            let fileName = payload.name + CheckpassService.Constants.checkpassSuffix
+            let fileURL = payload.repo.appendingPathComponent(fileName)
+            let blob = try cryptoEngine.createCheckpass(payload.pass)
+            try blob.write(to: fileURL, options: .atomic)
         }
 
-        let deletePath = repo.appendingPathComponent(existingCheckpass)
-        try fileManager.removeItem(deletePath)
+        try await task.value
     }
 }

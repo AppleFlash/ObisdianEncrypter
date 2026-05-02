@@ -11,11 +11,14 @@ import SwiftUI
 struct ObsidianEncrypterApp: App {
     var body: some Scene {
         WindowGroup {
-            TabView  {
-                MainFactory.shared.createEncrypt().tabItem { Text("Encrypt") }
-                MainFactory.shared.createDecrypt().tabItem { Text("Decrypt") }
+            TabView {
+                MainFactory.shared.createEncrypt()
+                    .tabItem { Label("Encrypt", systemImage: "lock.fill") }
+                MainFactory.shared.createDecrypt()
+                    .tabItem { Label("Decrypt", systemImage: "lock.open.fill") }
             }
         }
+        .windowResizability(.contentMinSize)
         Settings {
             MainFactory.shared.createSettings()
         }

@@ -3,4 +3,52 @@
    uuid = "6C0E41E8-3C73-4473-8898-030E797C83D5"
    type = "1"
    version = "2.0">
+   <Breakpoints>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2E50E8AA-CAD9-4732-B8F6-AD4C1309402E"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "ObsidianEncrypter/Services/CheckpassService.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "73"
+            endingLineNumber = "73"
+            landmarkName = "checkPassfile(payload:)"
+            landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "2E50E8AA-CAD9-4732-B8F6-AD4C1309402E - 5f08783319ec188b"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "(1) suspend resume partial function for closure #1 () async throws -&gt; ObsidianEncrypter.CheckpassService.CheckStatus in ObsidianEncrypter.CheckpassServiceImp.checkPassfile(payload: ObsidianEncrypter.CheckpassService.CheckpassPayload) async throws -&gt; ObsidianEncrypter.CheckpassService.CheckStatus"
+                  moduleName = "ObsidianEncrypter.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/Sedinkin/Documents/personal/ObisdianEncrypter/ObsidianEncrypter/Services/CheckpassService.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "73"
+                  endingLineNumber = "73">
+               </Location>
+               <Location
+                  uuid = "2E50E8AA-CAD9-4732-B8F6-AD4C1309402E - 53010da0d3b677b8"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "closure #1 (Swift.String) -&gt; Swift.Bool in closure #1 () async throws -&gt; ObsidianEncrypter.CheckpassService.CheckStatus in ObsidianEncrypter.CheckpassServiceImp.checkPassfile(payload: ObsidianEncrypter.CheckpassService.CheckpassPayload) async throws -&gt; ObsidianEncrypter.CheckpassService.CheckStatus"
+                  moduleName = "ObsidianEncrypter.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/Sedinkin/Documents/personal/ObisdianEncrypter/ObsidianEncrypter/Services/CheckpassService.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "73"
+                  endingLineNumber = "73">
+               </Location>
+            </Locations>
+         </BreakpointContent>
+      </BreakpointProxy>
+   </Breakpoints>
 </Bucket>

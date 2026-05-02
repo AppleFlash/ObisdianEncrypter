@@ -42,7 +42,6 @@ final class MainAssembly: Assembly {
             initClosure: {
                 let presenter = EncryptPresenter(
                     state: state,
-                    storageDir: "storage",
                     fileManager: serviceAssembly.fileManager,
                     appStorageService: serviceAssembly.appStorageService,
                     encryptService: serviceAssembly.encryptService,

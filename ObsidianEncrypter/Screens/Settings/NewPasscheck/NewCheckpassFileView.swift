@@ -18,40 +18,51 @@ struct NewCheckpassFileView: View {
 
     var body: some View {
         if state.gitRepoPath != nil {
-            contentView
+            Form {
+                Section {
+                    SecureField("Password", text: $state.checkfilePass)
+                    SecureField("Confirm password", text: $state.checkfilePassRepeat)
+                } header: {
+                    Text("Passfile Password")
+                } footer: {
+                    Text("A passfile is stored in your Git repository and verifies the encryption password on each sync.")
+                        .font(.footnote)
+                }
+            }
+            .formStyle(.grouped)
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Spacer()
+                    Button("Create Passfile") {
+                        Task { await presenter.createNewCheckpassFile() }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(!state.isReadyToCreate)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 14)
+                .background(.bar)
+            }
+            .alert("Passfile Created", isPresented: $state.needShowSavedAlert) {
+                Button("OK") { presenter.invalidateSaveState() }
+            } message: {
+                Text("Password saved to Keychain.")
+            }
         } else {
-            Text("Ooops! Git repo path should be set")
-                .foregroundStyle(.red)
-                .padding()
+            VStack(spacing: 12) {
+                Image(systemName: "folder.badge.questionmark")
+                    .font(.system(size: 48))
+                    .foregroundStyle(.secondary)
+                Text("Git Repository Required")
+                    .font(.headline)
+                Text("Select a Git repository in the Encrypt tab first.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding()
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-    }
-
-    private var contentView: some View {
-        VStack {
-            VStack(alignment: .leading) {
-                Text("File's name. It will have \(CheckpassService.Constants.encSuffix) suffix")
-                TextField("Enter file name", text: $state.checkfileName)
-            }
-
-            VStack(alignment: .leading, content: {
-                Text("File's pass")
-                SecureField("Enter new pass for password checkfile", text: $state.checkfilePass)
-            })
-
-            Button {
-                Task {
-                    await presenter.createNewCheckpassFile()
-                }
-            } label: {
-                Text("Create").frame(width: 100)
-            }
-            .disabled(!state.isReadyToCreate)
-            .alert("Saved!", isPresented: $state.needShowSavedAlert) {
-                Button("Ok") {
-                    presenter.invalidateSaveState()
-                }
-            }
-
-        }.padding(.all)
     }
 }

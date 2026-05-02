@@ -34,6 +34,7 @@
 		34F574942B8D223800445F68 /* FileReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34F574932B8D223800445F68 /* FileReader.swift */; };
 		34FD62B92B93980D00DCDCAA /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FD62B82B93980D00DCDCAA /* KeychainService.swift */; };
 		34FD62BD2B94F97600DCDCAA /* Assembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34FD62BC2B94F97600DCDCAA /* Assembly.swift */; };
+		58819A5471504AE29D345390 /* CryptoEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6DA4D427319A494AB5ED0036 /* CryptoEngine.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -47,9 +48,9 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		342FF1D22B7BE5E0008DB4F6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SettingsView.swift; path = ../../../../../../SettingsView.swift; sourceTree = "<group>"; };
+		342FF1D22B7BE5E0008DB4F6 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		342FF1D42B7BE99F008DB4F6 /* NewCheckpassFileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewCheckpassFileView.swift; sourceTree = "<group>"; };
-		342FF1D62B7BF8E3008DB4F6 /* AppStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppStorageService.swift; path = ../../../../../AppStorageService.swift; sourceTree = "<group>"; };
+		342FF1D62B7BF8E3008DB4F6 /* AppStorageService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStorageService.swift; sourceTree = "<group>"; };
 		342FF1D92B7D3C6E008DB4F6 /* NewCheckpassFilePresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewCheckpassFilePresenter.swift; sourceTree = "<group>"; };
 		342FF1DB2B7D4F1F008DB4F6 /* CheckpassService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpassService.swift; sourceTree = "<group>"; };
 		343946DF2B82A33700932581 /* DecryptPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecryptPresenter.swift; sourceTree = "<group>"; };
@@ -67,6 +68,7 @@
 		345CB7C92B6D76D200D51688 /* EncryptPresenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptPresenter.swift; sourceTree = "<group>"; };
 		345CB7CB2B6EB29000D51688 /* ShellExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellExecutor.swift; sourceTree = "<group>"; };
 		345CB7CD2B700A9F00D51688 /* EncryptService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EncryptService.swift; sourceTree = "<group>"; };
+		6DA4D427319A494AB5ED0036 /* CryptoEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoEngine.swift; sourceTree = "<group>"; };
 		345CB7D22B700C1200D51688 /* Try+ErrorHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Try+ErrorHandler.swift"; sourceTree = "<group>"; };
 		3462C7492B8B99C30038DF84 /* FileManagerService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileManagerService.swift; sourceTree = "<group>"; };
 		3462C74C2B8BD9480038DF84 /* ClosureMockable.generated.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ClosureMockable.generated.swift; sourceTree = "<group>"; };
@@ -180,6 +182,7 @@
 				345CB7CB2B6EB29000D51688 /* ShellExecutor.swift */,
 				345CB7CD2B700A9F00D51688 /* EncryptService.swift */,
 				342FF1D62B7BF8E3008DB4F6 /* AppStorageService.swift */,
+				6DA4D427319A494AB5ED0036 /* CryptoEngine.swift */,
 				342FF1DB2B7D4F1F008DB4F6 /* CheckpassService.swift */,
 				3462C7492B8B99C30038DF84 /* FileManagerService.swift */,
 				34F574932B8D223800445F68 /* FileReader.swift */,
@@ -351,6 +354,7 @@
 				34FD62B92B93980D00DCDCAA /* KeychainService.swift in Sources */,
 				342FF1D72B7BF8E3008DB4F6 /* AppStorageService.swift in Sources */,
 				345CB7CE2B700A9F00D51688 /* EncryptService.swift in Sources */,
+				58819A5471504AE29D345390 /* CryptoEngine.swift in Sources */,
 				342FF1D52B7BE99F008DB4F6 /* NewCheckpassFileView.swift in Sources */,
 				3462C74A2B8B99C30038DF84 /* FileManagerService.swift in Sources */,
 			);

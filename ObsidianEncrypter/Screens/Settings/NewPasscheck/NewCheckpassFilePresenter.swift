@@ -8,17 +8,7 @@
 import Foundation
 import Combine
 
-enum CheckpassFileConstants {
-    static let checkpassSuffix = ".pass"
-    static let checkpassContent = "checkpass file content"
-}
-
 final class NewCheckpassFilePresenter {
-    private enum Constants {
-        static let checkpassSuffix = ".pass"
-        static let checkpassContent = ".pass"
-    }
-
     private let appStorageService: AppStorageService
     private let state: NewCheckpassState
     private let checkpassService: CheckpassService
@@ -59,7 +49,7 @@ final class NewCheckpassFilePresenter {
             let gitPathUrl = URL(filePath: gitRepoPath)
             let createCheckpassPayload = CheckpassService.CreatePassfilePayload(
                 repo: gitPathUrl,
-                name: state.checkfileName,
+                name: "checkpass",
                 pass: state.checkfilePass
             )
             try await checkpassService.createPassfile(createCheckpassPayload)
@@ -67,8 +57,8 @@ final class NewCheckpassFilePresenter {
             keychainService.savePassword(state.checkfilePass)
 
             await MainActor.run {
-                state.checkfileName = ""
                 state.checkfilePass = ""
+                state.checkfilePassRepeat = ""
                 state.needShowSavedAlert = true
             }
         } catch {
@@ -83,8 +73,8 @@ final class NewCheckpassFilePresenter {
 
 final class NewCheckpassState: ObservableObject {
     @Published var gitRepoPath: String?
-    @Published var checkfileName: String = ""
     @Published var checkfilePass: String = ""
+    @Published var checkfilePassRepeat: String = ""
     @Published var needShowSavedAlert = false
 
     var isGitSet: Bool {
@@ -92,6 +82,8 @@ final class NewCheckpassState: ObservableObject {
     }
 
     var isReadyToCreate: Bool {
-        !checkfileName.isEmpty && !checkfilePass.isEmpty && isGitSet
+        !checkfilePass.isEmpty
+            && checkfilePass == checkfilePassRepeat
+            && isGitSet
     }
 }

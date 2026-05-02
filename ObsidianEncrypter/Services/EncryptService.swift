@@ -43,21 +43,23 @@ extension EncryptService {
 extension EncryptService {
     static func defaultService(
         fileManager: FileManagerService,
-        shellExecutor: ShellExecutor
+        shellExecutor: ShellExecutor,
+        cryptoEngine: CryptoEngine
     ) -> Self {
         return Self(
             encryptAll: {
                 try await EncryptServiceImp.encryptAll(
                     payload: $0,
                     fileManager: fileManager,
-                    shellExecutor: shellExecutor
+                    shellExecutor: shellExecutor,
+                    cryptoEngine: cryptoEngine
                 )
             },
             encrypt: {
-                try await EncryptServiceImp.encrypt(payload: $0, shellExecutor: shellExecutor)
+                try await EncryptServiceImp.encrypt(payload: $0, cryptoEngine: cryptoEngine)
             },
             decrypt: {
-                try await EncryptServiceImp.decrypt(payload: $0, shellExecutor: shellExecutor)
+                try await EncryptServiceImp.decrypt(payload: $0, cryptoEngine: cryptoEngine)
             }
         )
     }
@@ -69,7 +71,8 @@ private enum EncryptServiceImp {
     static func encryptAll(
         payload: EncryptService.EncryptAllPayload,
         fileManager: FileManagerService,
-        shellExecutor: ShellExecutor
+        shellExecutor: ShellExecutor,
+        cryptoEngine: CryptoEngine
     ) async throws {
         let task = Task {
             let storageDir = payload.gitDir.appendingPathComponent(EncryptService.Constants.storageDirName)
@@ -87,7 +90,7 @@ private enum EncryptServiceImp {
                 password: payload.password,
                 baseDir: payload.gitDir
             )
-            try await encrypt(payload: encryptPayload, shellExecutor: shellExecutor)
+            try await encrypt(payload: encryptPayload, cryptoEngine: cryptoEngine)
             try fileManager.removeItem(
                 payload.gitDir.appendingPathComponent(EncryptService.Constants.outputZipName)
             )
@@ -98,24 +101,21 @@ private enum EncryptServiceImp {
     @discardableResult
     static func encrypt(
         payload: EncryptService.EncryptPayload,
-        shellExecutor: ShellExecutor
+        cryptoEngine: CryptoEngine
     ) async throws -> String {
         let fileName = payload.file + EncryptService.Constants.encSuffix
-        _ = try await shellExecutor.execute(
-            "openssl enc -aes-256-cbc -salt -pbkdf2 -in \(payload.file) -out \(fileName) -k \(payload.password)",
-            payload.baseDir
-        )
-
+        let inputURL = payload.baseDir.appendingPathComponent(payload.file)
+        let outputURL = payload.baseDir.appendingPathComponent(fileName)
+        try cryptoEngine.encryptFile(inputURL, outputURL, payload.password)
         return fileName
     }
 
     static func decrypt(
         payload: EncryptService.DecryptPayload,
-        shellExecutor: ShellExecutor
+        cryptoEngine: CryptoEngine
     ) async throws {
-        _ = try await shellExecutor.execute(
-            "openssl enc -aes-256-cbc -d -pbkdf2 -in \(payload.file) -out \(payload.output) -k \(payload.password)",
-            payload.baseDir
-        )
+        let inputURL = payload.baseDir.appendingPathComponent(payload.file)
+        let outputURL = payload.baseDir.appendingPathComponent(payload.output)
+        try cryptoEngine.decryptFile(inputURL, outputURL, payload.password)
     }
 }
